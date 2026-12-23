@@ -37,7 +37,7 @@ export default function DemoPage() {
     <div className="mx-auto flex max-w-5xl gap-10 px-6 py-10">
       <nav
         aria-label="Components"
-        className="sticky top-10 hidden max-h-[calc(100svh-5rem)] w-40 shrink-0 self-start overflow-y-auto md:block"
+        className="sticky top-24 hidden max-h-[calc(100svh-8.5rem)] w-40 shrink-0 self-start overflow-y-auto md:block"
       >
         <ul className="flex flex-col gap-1 text-sm">
           {sections.map(({ id, title }) => (
@@ -67,7 +67,7 @@ export default function DemoPage() {
             key={id}
             id={id}
             aria-labelledby={`${id}-title`}
-            className="scroll-mt-10"
+            className="scroll-mt-24"
           >
             <h2
               id={`${id}-title`}
