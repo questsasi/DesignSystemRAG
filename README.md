@@ -2,16 +2,6 @@
 
 A React design system, and the groundwork for a retrieval-augmented (RAG) assistant that answers questions about it: which variants exist, how to use a component, where to change a token.
 
-## Status
-
-| Part | State |
-| --- | --- |
-| Component library (22 components) | Working |
-| Demo page with samples of every component | Working |
-| Chat interface | Interface only: messages are shown but not sent anywhere |
-| Evaluation questions | Written, with no runner yet |
-| Retrieval and answer generation | Not started |
-
 ## Getting started
 
 Requires Node.js 20.9 or later.
