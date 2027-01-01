@@ -1,7 +1,8 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
-import { Slot } from "radix-ui"
+import Link from "next/link"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-4xl border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -38,27 +39,69 @@ const buttonVariants = cva(
   }
 )
 
+type ButtonProps = Omit<React.ComponentProps<"button">, "children"> &
+  VariantProps<typeof buttonVariants> & {
+    /** Leave out for an icon-only button, and set aria-label instead. */
+    label?: React.ReactNode
+    icon?: IconSvgElement
+    iconEnd?: IconSvgElement
+    /** Renders a Next.js link that looks like a button. */
+    href?: string
+  }
+
 function Button({
   className,
   variant = "default",
   size = "default",
-  asChild = false,
+  label,
+  icon,
+  iconEnd,
+  href,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
-  const Comp = asChild ? Slot.Root : "button"
+}: ButtonProps) {
+  const shared = {
+    "data-slot": "button",
+    "data-variant": variant,
+    "data-size": size,
+    className: cn(buttonVariants({ variant, size, className })),
+  }
+  const hasLabel = label !== undefined && label !== null
+  const content = (
+    <>
+      {icon && (
+        <HugeiconsIcon
+          icon={icon}
+          strokeWidth={2}
+          data-icon={hasLabel ? "inline-start" : undefined}
+        />
+      )}
+      {label}
+      {iconEnd && (
+        <HugeiconsIcon icon={iconEnd} strokeWidth={2} data-icon="inline-end" />
+      )}
+    </>
+  )
+
+  if (href !== undefined) {
+    return (
+      <Link
+        {...shared}
+        {...(props as unknown as Omit<
+          React.ComponentProps<typeof Link>,
+          "href"
+        >)}
+        href={href}
+      >
+        {content}
+      </Link>
+    )
+  }
 
   return (
-    <Comp
-      data-slot="button"
-      data-variant={variant}
-      data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
+    <button {...shared} {...props}>
+      {content}
+    </button>
   )
 }
 
-export { Button, buttonVariants }
+export { Button }

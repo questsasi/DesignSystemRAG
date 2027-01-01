@@ -1,36 +1,9 @@
-"use client"
-
 import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
-
-function Dialog({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
-}
-
-function DialogTrigger({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
-}
-
-function DialogPortal({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
-}
-
-function DialogClose({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Close>) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
-}
 
 function DialogOverlay({
   className,
@@ -57,7 +30,7 @@ function DialogContent({
   showCloseButton?: boolean
 }) {
   return (
-    <DialogPortal>
+    <DialogPrimitive.Portal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
@@ -74,14 +47,13 @@ function DialogContent({
               variant="ghost"
               className="absolute top-4 right-4"
               size="icon-sm"
-            >
-              <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">Close</span>
-            </Button>
+              icon={Cancel01Icon}
+              aria-label="Close"
+            />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
-    </DialogPortal>
+    </DialogPrimitive.Portal>
   )
 }
 
@@ -92,33 +64,6 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-col gap-2", className)}
       {...props}
     />
-  )
-}
-
-function DialogFooter({
-  className,
-  showCloseButton = false,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
-}) {
-  return (
-    <div
-      data-slot="dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
-        </DialogPrimitive.Close>
-      )}
-    </div>
   )
 }
 
@@ -154,15 +99,79 @@ function DialogDescription({
   )
 }
 
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
+type DialogAction = React.ComponentProps<typeof Button> & {
+  /** Set to false to keep the dialog open when the button is pressed. */
+  closes?: boolean
 }
+
+type DialogProps = Omit<
+  React.ComponentProps<typeof DialogPrimitive.Root>,
+  "children"
+> &
+  Omit<
+    React.ComponentProps<typeof DialogContent>,
+    "children" | "title" | "content" | "asChild"
+  > & {
+    /** The element that opens the dialog, usually a Button. */
+    trigger?: React.ReactElement
+    title: React.ReactNode
+    description?: React.ReactNode
+    content?: React.ReactNode
+    /** Footer buttons. Each one closes the dialog unless closes is false. */
+    actions?: DialogAction[]
+  }
+
+function Dialog({
+  open,
+  defaultOpen,
+  onOpenChange,
+  modal,
+  trigger,
+  title,
+  description,
+  content,
+  actions,
+  ...props
+}: DialogProps) {
+  return (
+    <DialogPrimitive.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      modal={modal}
+    >
+      {trigger && (
+        <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+      )}
+      <DialogContent
+        // Radix warns about a missing description unless this is set.
+        {...(!description && { "aria-describedby": undefined })}
+        {...props}
+      >
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description && <DialogDescription>{description}</DialogDescription>}
+        </DialogHeader>
+        {content}
+        {actions && actions.length > 0 && (
+          <div
+            data-slot="dialog-footer"
+            className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+          >
+            {actions.map(({ closes = true, ...action }, index) =>
+              closes ? (
+                <DialogPrimitive.Close key={index} asChild>
+                  <Button {...action} />
+                </DialogPrimitive.Close>
+              ) : (
+                <Button key={index} {...action} />
+              )
+            )}
+          </div>
+        )}
+      </DialogContent>
+    </DialogPrimitive.Root>
+  )
+}
+
+export { Dialog }

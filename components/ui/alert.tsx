@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react"
 
 const alertVariants = cva(
   "group/alert relative grid w-full gap-0.5 rounded-lg border px-4 py-3 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2.5 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
@@ -17,21 +18,6 @@ const alertVariants = cva(
     },
   }
 )
-
-function Alert({
-  className,
-  variant,
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return (
-    <div
-      data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
-      {...props}
-    />
-  )
-}
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -72,4 +58,36 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction }
+type AlertProps = Omit<React.ComponentProps<"div">, "children" | "title"> &
+  VariantProps<typeof alertVariants> & {
+    title: React.ReactNode
+    description?: React.ReactNode
+    icon?: IconSvgElement
+    action?: React.ReactNode
+  }
+
+function Alert({
+  title,
+  description,
+  icon,
+  action,
+  variant,
+  className,
+  ...props
+}: AlertProps) {
+  return (
+    <div
+      data-slot="alert"
+      role="alert"
+      className={cn(alertVariants({ variant }), className)}
+      {...props}
+    >
+      {icon && <HugeiconsIcon icon={icon} strokeWidth={2} />}
+      <AlertTitle>{title}</AlertTitle>
+      {description && <AlertDescription>{description}</AlertDescription>}
+      {action && <AlertAction>{action}</AlertAction>}
+    </div>
+  )
+}
+
+export { Alert }

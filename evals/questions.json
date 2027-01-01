@@ -1,0 +1,181 @@
+[
+  {
+    "id": "q01",
+    "question": "Which button variants are available?",
+    "answerable": true,
+    "expected_answer": "Six: default, outline, secondary, ghost, destructive and link. Set one with the variant prop; if you leave it out you get default.",
+    "sources": [
+      "components/ui/button.tsx"
+    ]
+  },
+  {
+    "id": "q02",
+    "question": "What sizes does the button come in, and how tall is each?",
+    "answerable": true,
+    "expected_answer": "Text buttons: xs (h-6, 24px), sm (h-8, 32px), default (h-9, 36px) and lg (h-10, 40px). Square icon buttons: icon-xs (24px), icon-sm (32px), icon (36px) and icon-lg (40px).",
+    "sources": [
+      "components/ui/button.tsx"
+    ]
+  },
+  {
+    "id": "q03",
+    "question": "I need a Next.js link that looks like a button. How do I do that?",
+    "answerable": true,
+    "expected_answer": "Pass href to Button: <Button href=\"/demo\" label=\"Components\" />. It renders a Next.js Link with the button styles instead of a <button> element. variant=\"link\" is different: it makes a button look like a text link.",
+    "sources": [
+      "components/ui/button.tsx"
+    ]
+  },
+  {
+    "id": "q04",
+    "question": "How do I show an error on an input?",
+    "answerable": true,
+    "expected_answer": "Add aria-invalid to Input. This gives it a destructive (red) border and ring. Input has no error-message prop, so you render any message text yourself.",
+    "sources": [
+      "components/ui/input.tsx",
+      "app/demo/demos.tsx"
+    ]
+  },
+  {
+    "id": "q05",
+    "question": "How does dark mode work?",
+    "answerable": true,
+    "expected_answer": "ThemeProvider wraps next-themes and puts the theme class on the page. It follows the system setting by default. The .dark block in globals.css overrides the color variables. Users can switch with the header button or by pressing d.",
+    "sources": [
+      "components/theme-provider.tsx",
+      "app/globals.css",
+      "components/site-header.tsx"
+    ]
+  },
+  {
+    "id": "q06",
+    "question": "Why doesn't pressing D switch the theme while I'm typing in a field?",
+    "answerable": true,
+    "expected_answer": "That is intentional. The shortcut is ignored when focus is in an input, textarea, select or contenteditable element. It is also ignored when Cmd, Ctrl or Alt is held, and on key repeat.",
+    "sources": [
+      "components/theme-provider.tsx"
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "Where do I change the primary color?",
+    "answerable": true,
+    "expected_answer": "Edit --primary in app/globals.css: once in :root for light mode and once in .dark for dark mode. Check --primary-foreground too, since it is the text color used on top of primary.",
+    "sources": [
+      "app/globals.css",
+      "app/demo/demos.tsx"
+    ]
+  },
+  {
+    "id": "q08",
+    "question": "How do I make all the corners less rounded?",
+    "answerable": true,
+    "expected_answer": "Lower --radius in app/globals.css (currently 0.625rem). The sm to 4xl radius tokens are multiples of it, from 0.6x to 2.6x, so components using those tokens scale together. Fixed values, such as the checkbox's rounded-[6px], do not change.",
+    "sources": [
+      "app/globals.css",
+      "components/ui/checkbox.tsx"
+    ]
+  },
+  {
+    "id": "q09",
+    "question": "How do I make my own Cancel button close the dialog?",
+    "answerable": true,
+    "expected_answer": "Add it to the actions attribute of Dialog: actions={[{ label: \"Cancel\", variant: \"outline\" }]}. Every action closes the dialog when pressed, unless you set closes: false on it.",
+    "sources": [
+      "components/ui/dialog.tsx",
+      "app/demo/demos.tsx"
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "Is there a success or warning style for alerts?",
+    "answerable": true,
+    "expected_answer": "No. Alert has only two variants: default and destructive. A success or warning style would need to be added to alertVariants or applied with className.",
+    "sources": [
+      "components/ui/alert.tsx"
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "How do I make a card more compact?",
+    "answerable": true,
+    "expected_answer": "Pass size=\"sm\" to Card. It reduces the card's shared spacing from 6 to 4 spacing units (24px to 16px), which affects the padding and the gaps between sections.",
+    "sources": [
+      "components/ui/card.tsx"
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "How do I build a 6-digit code field split into two groups of three?",
+    "answerable": true,
+    "expected_answer": "Use InputOTP with maxLength={6} and groupSize={3}: <InputOTP maxLength={6} groupSize={3} />. The groups, slots and separator are rendered for you.",
+    "sources": [
+      "components/ui/input-otp.tsx",
+      "app/demo/demos.tsx"
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "How do I give a chart series different colors in light and dark mode?",
+    "answerable": true,
+    "expected_answer": "In the config attribute of Chart, give the series theme: { light: \"...\", dark: \"...\" } instead of color; you can't use both. Chart exposes the result as --color-<key> and uses it to draw that series.",
+    "sources": [
+      "components/ui/chart.tsx",
+      "app/demo/demos.tsx"
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "My Go code isn't highlighted in the code block. How do I fix it?",
+    "answerable": true,
+    "expected_answer": "Go is not in the languages list, so the code is shown as plain text. Add an entry to languages in lib/highlighter.tsx, such as go: () => import(\"shiki/langs/go.mjs\"). Languages load the first time they are used.",
+    "sources": [
+      "lib/highlighter.tsx",
+      "hooks/use-highlighted-code.ts"
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "Does the textarea grow as you type, and can users resize it?",
+    "answerable": true,
+    "expected_answer": "It grows with its content (field-sizing-content) from a minimum height of 64px (min-h-16). Users can't drag to resize it, because it has resize-none.",
+    "sources": [
+      "components/ui/textarea.tsx"
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "When should I use a dialog?",
+    "answerable": false,
+    "expected_answer": "The docs don't say when to use a dialog. The assistant may add that the demos show two examples, editing a profile and confirming a deletion, but must not present its own advice as the design system's guidance.",
+    "sources": []
+  },
+  {
+    "id": "q17",
+    "question": "How do I show a toast notification?",
+    "answerable": false,
+    "expected_answer": "The docs don't include a toast component. The assistant may mention that Alert exists for inline messages, but must not call it a toast or invent a Toast import or API.",
+    "sources": []
+  },
+  {
+    "id": "q18",
+    "question": "Which WCAG level do these components meet?",
+    "answerable": false,
+    "expected_answer": "The docs don't state a WCAG level or any audit result. The assistant may mention accessibility features visible in the code, such as aria labels and focus rings, but must not claim conformance.",
+    "sources": []
+  },
+  {
+    "id": "q19",
+    "question": "Where is the Figma file for these components?",
+    "answerable": false,
+    "expected_answer": "The docs don't mention a Figma file. The assistant must not invent a link.",
+    "sources": []
+  },
+  {
+    "id": "q20",
+    "question": "Which components changed in the last release?",
+    "answerable": false,
+    "expected_answer": "The docs don't include a changelog or release notes. The assistant must not guess. The \"Release 1.x.0\" rows in the ScrollArea demo are placeholder data, not release history.",
+    "sources": []
+  }
+]

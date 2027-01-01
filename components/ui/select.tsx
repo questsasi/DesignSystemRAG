@@ -1,16 +1,8 @@
-"use client"
-
 import * as React from "react"
 import { cn } from "cn"
 import { Select as SelectPrimitive } from "radix-ui"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { UnfoldMoreIcon, Tick02Icon, ArrowUp01Icon, ArrowDown01Icon } from "@hugeicons/core-free-icons"
-
-function Select({
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
-}
 
 function SelectGroup({
   className,
@@ -23,12 +15,6 @@ function SelectGroup({
       {...props}
     />
   )
-}
-
-function SelectValue({
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Value>) {
-  return <SelectPrimitive.Value data-slot="select-value" {...props} />
 }
 
 function SelectTrigger({
@@ -179,15 +165,94 @@ function SelectScrollDownButton({
   )
 }
 
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectScrollDownButton,
-  SelectScrollUpButton,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
+type SelectOption = {
+  value: string
+  label: React.ReactNode
+  disabled?: boolean
 }
+
+type SelectOptionGroup = { label: React.ReactNode; options: SelectOption[] }
+
+type SelectRootProps = Omit<
+  React.ComponentProps<typeof SelectPrimitive.Root>,
+  "children"
+>
+
+// Attributes that aren't about the selection, such as id, go to the trigger.
+type SelectProps = SelectRootProps &
+  Omit<
+    React.ComponentProps<typeof SelectTrigger>,
+    keyof SelectRootProps | "children" | "asChild"
+  > & {
+    options: SelectOption[] | SelectOptionGroup[]
+    placeholder?: React.ReactNode
+    position?: "item-aligned" | "popper"
+  }
+
+function Select({
+  value,
+  defaultValue,
+  onValueChange,
+  open,
+  defaultOpen,
+  onOpenChange,
+  dir,
+  name,
+  autoComplete,
+  disabled,
+  required,
+  form,
+  options,
+  placeholder,
+  position,
+  ...props
+}: SelectProps) {
+  const groups = options.every((option) => "options" in option)
+    ? options
+    : [{ label: null, options: options as SelectOption[] }]
+
+  return (
+    <SelectPrimitive.Root
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      dir={dir}
+      name={name}
+      autoComplete={autoComplete}
+      disabled={disabled}
+      required={required}
+      form={form}
+    >
+      <SelectTrigger {...props}>
+        <SelectPrimitive.Value
+          data-slot="select-value"
+          placeholder={placeholder}
+        />
+      </SelectTrigger>
+      <SelectContent position={position}>
+        {groups.map((group, index) => (
+          <React.Fragment key={index}>
+            {index > 0 && <SelectSeparator />}
+            <SelectGroup>
+              {group.label && <SelectLabel>{group.label}</SelectLabel>}
+              {group.options.map((option) => (
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  disabled={option.disabled}
+                >
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </React.Fragment>
+        ))}
+      </SelectContent>
+    </SelectPrimitive.Root>
+  )
+}
+
+export { Select }

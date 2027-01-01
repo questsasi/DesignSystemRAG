@@ -9,7 +9,10 @@ function Separator({
   orientation = "horizontal",
   decorative = true,
   ...props
-}: React.ComponentProps<typeof SeparatorPrimitive.Root>) {
+}: Omit<
+  React.ComponentProps<typeof SeparatorPrimitive.Root>,
+  "children" | "asChild"
+>) {
   return (
     <SeparatorPrimitive.Root
       data-slot="separator"

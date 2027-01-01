@@ -5,8 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Tick02Icon, Copy01Icon } from "@hugeicons/core-free-icons"
+import { useHighlightedCode } from "@/hooks/use-highlighted-code"
 
 const codeBlockVariants = cva(
   "group/code-block relative flex w-full min-w-0 flex-col overflow-hidden rounded-xl text-sm has-[>[data-slot=code-block-content]:focus-visible]:ring-[3px] has-[>[data-slot=code-block-content]:focus-visible]:ring-ring/50 data-[size=sm]:rounded-lg data-[size=sm]:text-xs",
@@ -24,24 +24,6 @@ const codeBlockVariants = cva(
     },
   }
 )
-
-function CodeBlock({
-  className,
-  variant = "default",
-  size = "default",
-  ...props
-}: React.ComponentProps<"div"> &
-  VariantProps<typeof codeBlockVariants> & { size?: "default" | "sm" }) {
-  return (
-    <div
-      data-slot="code-block"
-      data-variant={variant}
-      data-size={size}
-      className={cn(codeBlockVariants({ variant }), className)}
-      {...props}
-    />
-  )
-}
 
 function CodeBlockHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -120,14 +102,9 @@ function CodeBlockCopyButton({
             .then(() => setCopied(true))
             .catch(() => {})
         }}
+        icon={copied ? Tick02Icon : Copy01Icon}
         {...props}
-      >
-        {copied ? (
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
-        ) : (
-          <HugeiconsIcon icon={Copy01Icon} strokeWidth={2} />
-        )}
-      </Button>
+      />
       <span aria-live="polite" className="sr-only">
         {copied ? "Copied" : ""}
       </span>
@@ -166,14 +143,7 @@ function CodeBlockContent({
         data-slot="code-block-code"
         className="grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
       >
-        {lineNumbers && typeof children === "string"
-          ? children
-              .replace(/\n$/, "")
-              .split("\n")
-              .map((line, index) => (
-                <CodeBlockLine key={index}>{line}</CodeBlockLine>
-              ))
-          : children}
+        {children}
       </code>
     </pre>
   )
@@ -236,13 +206,77 @@ function CodeBlockFooter({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export {
-  CodeBlock,
-  CodeBlockHeader,
-  CodeBlockTitle,
-  CodeBlockActions,
-  CodeBlockCopyButton,
-  CodeBlockContent,
-  CodeBlockLine,
-  CodeBlockFooter,
+type CodeBlockProps = Omit<React.ComponentProps<"div">, "children" | "title"> &
+  VariantProps<typeof codeBlockVariants> & {
+    code: string
+    /** One of the languages in lib/highlighter.tsx. Others show as plain text. */
+    language?: string
+    size?: "default" | "sm"
+    title?: React.ReactNode
+    footer?: React.ReactNode
+    showCopyButton?: boolean
+    lineNumbers?: boolean
+    startLine?: number
+    wrap?: boolean
+    /** Styles lines by position in code, counting from 1. */
+    lineVariants?: Record<
+      number,
+      VariantProps<typeof codeBlockLineVariants>["variant"]
+    >
+  }
+
+function CodeBlock({
+  code,
+  language = "text",
+  variant = "default",
+  size = "default",
+  title,
+  footer,
+  showCopyButton = true,
+  lineNumbers,
+  startLine,
+  wrap,
+  lineVariants,
+  className,
+  ...props
+}: CodeBlockProps) {
+  const lines = useHighlightedCode(code, language)
+  const actions = showCopyButton && (
+    <CodeBlockActions>
+      <CodeBlockCopyButton value={code} />
+    </CodeBlockActions>
+  )
+
+  return (
+    <div
+      data-slot="code-block"
+      data-variant={variant}
+      data-size={size}
+      className={cn(codeBlockVariants({ variant }), className)}
+      {...props}
+    >
+      {title ? (
+        <CodeBlockHeader>
+          <CodeBlockTitle>{title}</CodeBlockTitle>
+          {actions}
+        </CodeBlockHeader>
+      ) : (
+        actions
+      )}
+      <CodeBlockContent
+        lineNumbers={lineNumbers}
+        startLine={startLine}
+        wrap={wrap}
+      >
+        {lines.map((line, index) => (
+          <CodeBlockLine key={index} variant={lineVariants?.[index + 1]}>
+            {line}
+          </CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+      {footer && <CodeBlockFooter>{footer}</CodeBlockFooter>}
+    </div>
+  )
 }
+
+export { CodeBlock }

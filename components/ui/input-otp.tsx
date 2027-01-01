@@ -6,27 +6,6 @@ import { OTPInput, OTPInputContext } from "input-otp"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { MinusSignIcon } from "@hugeicons/core-free-icons"
 
-function InputOTP({
-  className,
-  containerClassName,
-  ...props
-}: React.ComponentProps<typeof OTPInput> & {
-  containerClassName?: string
-}) {
-  return (
-    <OTPInput
-      data-slot="input-otp"
-      containerClassName={cn(
-        "cn-input-otp flex items-center has-disabled:opacity-50",
-        containerClassName
-      )}
-      spellCheck={false}
-      className={cn("disabled:cursor-not-allowed", className)}
-      {...props}
-    />
-  )
-}
-
 function InputOTPGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
@@ -83,4 +62,60 @@ function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   )
 }
 
-export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator }
+type InputOTPProps = Omit<
+  React.ComponentProps<typeof OTPInput>,
+  "children" | "render" | "maxLength"
+> & {
+  /** The number of characters. */
+  maxLength: number
+  /** Puts a separator after every this many characters. */
+  groupSize?: number
+}
+
+function InputOTP({
+  maxLength,
+  groupSize = maxLength,
+  className,
+  containerClassName,
+  ...props
+}: InputOTPProps) {
+  const size = Math.max(1, groupSize)
+  const starts = Array.from(
+    { length: Math.ceil(maxLength / size) },
+    (_, group) => group * size
+  )
+
+  return (
+    <OTPInput
+      data-slot="input-otp"
+      maxLength={maxLength}
+      containerClassName={cn(
+        "cn-input-otp flex items-center has-disabled:opacity-50",
+        containerClassName
+      )}
+      spellCheck={false}
+      className={cn("disabled:cursor-not-allowed", className)}
+      {...props}
+    >
+      {starts.map((start) => (
+        <React.Fragment key={start}>
+          {start > 0 && <InputOTPSeparator />}
+          <InputOTPGroup>
+            {Array.from(
+              { length: Math.min(size, maxLength - start) },
+              (_, index) => (
+                <InputOTPSlot
+                  key={index}
+                  index={start + index}
+                  aria-invalid={props["aria-invalid"]}
+                />
+              )
+            )}
+          </InputOTPGroup>
+        </React.Fragment>
+      ))}
+    </OTPInput>
+  )
+}
+
+export { InputOTP }

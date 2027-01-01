@@ -6,16 +6,10 @@ import {
   BubbleChatIcon,
   Cancel01Icon,
 } from "@hugeicons/core-free-icons"
-import { HugeiconsIcon } from "@hugeicons/react"
 import { Popover } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group"
+import { InputGroup } from "@/components/ui/input-group"
 import { cn } from "@/lib/utils"
 
 const WELCOME_MESSAGE =
@@ -63,16 +57,11 @@ export function FloatingChatButton({ className }: { className?: string }) {
           size="icon-lg"
           aria-label={open ? "Close chat" : "Open chat"}
           className={cn(
-            "fixed right-6 bottom-6 z-40 size-14 rounded-full shadow-lg",
+            "fixed right-6 bottom-6 z-40 size-14 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6",
             className
           )}
-        >
-          <HugeiconsIcon
-            icon={open ? Cancel01Icon : BubbleChatIcon}
-            strokeWidth={2}
-            className="size-6"
-          />
-        </Button>
+          icon={open ? Cancel01Icon : BubbleChatIcon}
+        />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
@@ -94,27 +83,25 @@ export function FloatingChatButton({ className }: { className?: string }) {
           </h2>
           <MessageList messages={messages} onSelectSample={sendMessage} />
           <form onSubmit={handleSubmit} className="border-t p-3">
-            <InputGroup className="h-11">
-              <InputGroupInput
-                ref={inputRef}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-                placeholder="Type a message"
-                aria-label="Message"
-                autoComplete="off"
-              />
-              <InputGroupAddon align="inline-end">
-                <InputGroupButton
-                  type="submit"
-                  variant="default"
-                  size="icon-sm"
-                  aria-label="Send message"
-                  disabled={!draft.trim()}
-                >
-                  <HugeiconsIcon icon={ArrowUp02Icon} strokeWidth={2} />
-                </InputGroupButton>
-              </InputGroupAddon>
-            </InputGroup>
+            <InputGroup
+              className="h-11"
+              ref={inputRef}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Type a message"
+              aria-label="Message"
+              autoComplete="off"
+              end={{
+                button: {
+                  type: "submit",
+                  variant: "default",
+                  size: "icon-sm",
+                  "aria-label": "Send message",
+                  disabled: !draft.trim(),
+                  icon: ArrowUp02Icon,
+                },
+              }}
+            />
           </form>
         </Popover.Content>
       </Popover.Portal>
@@ -157,9 +144,8 @@ function MessageList({
                   variant="outline"
                   className="h-auto min-h-9 max-w-full py-2 text-left whitespace-normal"
                   onClick={() => onSelectSample(question)}
-                >
-                  {question}
-                </Button>
+                  label={question}
+                />
               </li>
             ))}
           </ul>

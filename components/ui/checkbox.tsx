@@ -9,7 +9,10 @@ import { Tick02Icon } from "@hugeicons/core-free-icons"
 function Checkbox({
   className,
   ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+}: Omit<
+  React.ComponentProps<typeof CheckboxPrimitive.Root>,
+  "children" | "asChild"
+>) {
   return (
     <CheckboxPrimitive.Root
       data-slot="checkbox"

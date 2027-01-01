@@ -11,7 +11,7 @@ const THEMES = { light: "", dark: ".dark" } as const
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const
 type TooltipNameType = number | string
 
-export type ChartConfig = Record<
+type ChartConfig = Record<
   string,
   {
     label?: React.ReactNode
@@ -32,7 +32,7 @@ function useChart() {
   const context = React.useContext(ChartContext)
 
   if (!context) {
-    throw new Error("useChart must be used within a <ChartContainer />")
+    throw new Error("useChart must be used within a <Chart />")
   }
 
   return context
@@ -112,8 +112,6 @@ ${colorConfig
     />
   )
 }
-
-const ChartTooltip = RechartsPrimitive.Tooltip
 
 function ChartTooltipContent({
   active,
@@ -269,8 +267,6 @@ function ChartTooltipContent({
   )
 }
 
-const ChartLegend = RechartsPrimitive.Legend
-
 function ChartLegendContent({
   className,
   hideIcon = false,
@@ -362,11 +358,110 @@ function getPayloadConfigFromPayload(
   return configLabelKey in config ? config[configLabelKey] : config[key]
 }
 
-export {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  ChartLegend,
-  ChartLegendContent,
-  ChartStyle,
+type ChartProps<Row extends object> = Omit<
+  React.ComponentProps<"div">,
+  "children"
+> & {
+  type?: "bar" | "line" | "area"
+  data: Row[]
+  /** One entry per series. Each key is the field in data to plot. */
+  config: ChartConfig
+  /** The field in data for the x-axis. */
+  xKey: Extract<keyof Row, string>
+  xTickFormatter?: (value: string, index: number) => string
+  showGrid?: boolean
+  showYAxis?: boolean
+  showTooltip?: boolean
+  showLegend?: boolean
 }
+
+const CHART_TYPES = {
+  bar: RechartsPrimitive.BarChart,
+  line: RechartsPrimitive.LineChart,
+  area: RechartsPrimitive.AreaChart,
+}
+
+function Chart<Row extends object>({
+  type = "bar",
+  data,
+  config,
+  xKey,
+  xTickFormatter,
+  showGrid = true,
+  showYAxis = true,
+  showTooltip = true,
+  showLegend = true,
+  ...props
+}: ChartProps<Row>) {
+  const Root = CHART_TYPES[type]
+
+  return (
+    <ChartContainer config={config} {...props}>
+      <Root accessibilityLayer data={data} barGap={2}>
+        {showGrid && <RechartsPrimitive.CartesianGrid vertical={false} />}
+        <RechartsPrimitive.XAxis
+          dataKey={xKey as string}
+          tickLine={false}
+          axisLine={false}
+          tickMargin={8}
+          tickFormatter={xTickFormatter}
+        />
+        {showYAxis && (
+          <RechartsPrimitive.YAxis
+            width={32}
+            tickLine={false}
+            axisLine={false}
+          />
+        )}
+        {showTooltip && (
+          <RechartsPrimitive.Tooltip content={<ChartTooltipContent />} />
+        )}
+        {showLegend && (
+          <RechartsPrimitive.Legend content={<ChartLegendContent />} />
+        )}
+        {Object.keys(config).map((key) => {
+          const color = `var(--color-${key})`
+
+          if (type === "line") {
+            return (
+              <RechartsPrimitive.Line
+                key={key}
+                dataKey={key}
+                type="monotone"
+                stroke={color}
+                strokeWidth={2}
+                dot={false}
+              />
+            )
+          }
+
+          if (type === "area") {
+            return (
+              <RechartsPrimitive.Area
+                key={key}
+                dataKey={key}
+                type="monotone"
+                stroke={color}
+                strokeWidth={2}
+                fill={color}
+                fillOpacity={0.2}
+              />
+            )
+          }
+
+          return (
+            <RechartsPrimitive.Bar
+              key={key}
+              dataKey={key}
+              fill={color}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={24}
+            />
+          )
+        })}
+      </Root>
+    </ChartContainer>
+  )
+}
+
+export { Chart }

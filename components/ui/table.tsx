@@ -1,22 +1,5 @@
-"use client"
-
 import * as React from "react"
 import { cn } from "cn"
-
-function Table({ className, ...props }: React.ComponentProps<"table">) {
-  return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto"
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
-  )
-}
 
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
@@ -103,13 +86,92 @@ function TableCaption({
   )
 }
 
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableHead,
-  TableRow,
-  TableCell,
-  TableCaption,
+type TableColumn<Row> = {
+  key: Extract<keyof Row, string>
+  header: React.ReactNode
+  align?: "left" | "center" | "right"
+  /** Applies to the column's body cells. */
+  className?: string
+  /** Shows something other than the plain value. */
+  render?: (row: Row) => React.ReactNode
 }
+
+type TableProps<Row extends object> = Omit<
+  React.ComponentProps<"table">,
+  "children"
+> & {
+  columns: TableColumn<Row>[]
+  rows: Row[]
+  /** The field that identifies a row. Defaults to the row's position. */
+  rowKey?: Extract<keyof Row, string>
+  caption?: React.ReactNode
+  /** A footer row, by column key. */
+  footer?: Partial<Record<Extract<keyof Row, string>, React.ReactNode>>
+}
+
+const alignClasses = {
+  left: "",
+  center: "text-center",
+  right: "text-right tabular-nums",
+}
+
+function Table<Row extends object>({
+  columns,
+  rows,
+  rowKey,
+  caption,
+  footer,
+  className,
+  ...props
+}: TableProps<Row>) {
+  return (
+    <div
+      data-slot="table-container"
+      className="relative w-full overflow-x-auto"
+    >
+      <table
+        data-slot="table"
+        className={cn("w-full caption-bottom text-sm", className)}
+        {...props}
+      >
+        {caption && <TableCaption>{caption}</TableCaption>}
+        <TableHeader>
+          <TableRow>
+            {columns.map(({ key, header, align = "left" }) => (
+              <TableHead key={key} className={alignClasses[align]}>
+                {header}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row, index) => (
+            <TableRow key={rowKey ? String(row[rowKey]) : index}>
+              {columns.map(({ key, align = "left", className, render }) => (
+                <TableCell
+                  key={key}
+                  className={cn(alignClasses[align], className)}
+                >
+                  {render ? render(row) : (row[key] as React.ReactNode)}
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+        {footer && (
+          <TableFooter>
+            <TableRow>
+              {columns.map(({ key, align = "left" }) => (
+                <TableCell key={key} className={alignClasses[align]}>
+                  {footer[key]}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableFooter>
+        )}
+      </table>
+    </div>
+  )
+}
+
+export { Table }

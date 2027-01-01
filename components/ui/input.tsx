@@ -1,7 +1,11 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({
+  className,
+  type,
+  ...props
+}: Omit<React.ComponentProps<"input">, "children">) {
   return (
     <input
       type={type}

@@ -76,11 +76,14 @@ export function SiteHeader() {
             size="icon-sm"
             aria-label="Toggle dark mode"
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-          >
-            {/* Swapped in CSS: the theme isn't known during server rendering. */}
-            <HugeiconsIcon icon={Moon02Icon} className="dark:hidden" />
-            <HugeiconsIcon icon={Sun03Icon} className="hidden dark:block" />
-          </Button>
+            // Swapped in CSS: the theme isn't known during server rendering.
+            label={
+              <>
+                <HugeiconsIcon icon={Moon02Icon} className="dark:hidden" />
+                <HugeiconsIcon icon={Sun03Icon} className="hidden dark:block" />
+              </>
+            }
+          />
         </div>
       </div>
     </header>

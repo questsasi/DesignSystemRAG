@@ -5,87 +5,9 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group"
+import { InputGroup } from "@/components/ui/input-group"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowDown01Icon, Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
-
-const Combobox = ComboboxPrimitive.Root
-
-function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
-  return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
-}
-
-function ComboboxTrigger({
-  className,
-  children,
-  ...props
-}: ComboboxPrimitive.Trigger.Props) {
-  return (
-    <ComboboxPrimitive.Trigger
-      data-slot="combobox-trigger"
-      className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
-      {...props}
-    >
-      {children}
-      <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} className="pointer-events-none size-4 text-muted-foreground" />
-    </ComboboxPrimitive.Trigger>
-  )
-}
-
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
-  return (
-    <ComboboxPrimitive.Clear
-      data-slot="combobox-clear"
-      render={<InputGroupButton variant="ghost" size="icon-xs" />}
-      className={cn(className)}
-      {...props}
-    >
-      <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="pointer-events-none" />
-    </ComboboxPrimitive.Clear>
-  )
-}
-
-function ComboboxInput({
-  className,
-  children,
-  disabled = false,
-  showTrigger = true,
-  showClear = false,
-  ...props
-}: ComboboxPrimitive.Input.Props & {
-  showTrigger?: boolean
-  showClear?: boolean
-}) {
-  return (
-    <InputGroup className={cn("w-auto", className)}>
-      <ComboboxPrimitive.Input
-        render={<InputGroupInput disabled={disabled} />}
-        {...props}
-      />
-      <InputGroupAddon align="inline-end">
-        {showTrigger && (
-          <InputGroupButton
-            size="icon-xs"
-            variant="ghost"
-            asChild
-            data-slot="input-group-button"
-            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
-            disabled={disabled}
-          >
-            <ComboboxTrigger />
-          </InputGroupButton>
-        )}
-        {showClear && <ComboboxClear disabled={disabled} />}
-      </InputGroupAddon>
-      {children}
-    </InputGroup>
-  )
-}
 
 function ComboboxContent({
   className,
@@ -183,12 +105,6 @@ function ComboboxLabel({
   )
 }
 
-function ComboboxCollection({ ...props }: ComboboxPrimitive.Collection.Props) {
-  return (
-    <ComboboxPrimitive.Collection data-slot="combobox-collection" {...props} />
-  )
-}
-
 function ComboboxEmpty({ className, ...props }: ComboboxPrimitive.Empty.Props) {
   return (
     <ComboboxPrimitive.Empty
@@ -252,12 +168,11 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
+          render={<Button variant="ghost" size="icon-xs" icon={Cancel01Icon} />}
+          aria-label="Remove"
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
-        >
-          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="pointer-events-none" />
-        </ComboboxPrimitive.ChipRemove>
+        />
       )}
     </ComboboxPrimitive.Chip>
   )
@@ -276,25 +191,163 @@ function ComboboxChipsInput({
   )
 }
 
-function useComboboxAnchor() {
-  return React.useRef<HTMLDivElement | null>(null)
+type ComboboxOption =
+  | string
+  | { value: string; label: string; disabled?: boolean }
+
+type ComboboxOptionGroup<Option> = { label: string; items: Option[] }
+
+type ComboboxProps<
+  Option extends ComboboxOption,
+  Multiple extends boolean | undefined,
+> = Omit<
+  ComboboxPrimitive.Root.Props<Option, Multiple>,
+  "children" | "items"
+> & {
+  items: Option[] | ComboboxOptionGroup<Option>[]
+  placeholder?: string
+  emptyText?: React.ReactNode
+  /** Single selection only. */
+  showTrigger?: boolean
+  /** Single selection only. */
+  showClear?: boolean
+  className?: string
+  "aria-label"?: string
+  "aria-invalid"?: boolean
 }
 
-export {
-  Combobox,
-  ComboboxInput,
-  ComboboxContent,
-  ComboboxList,
-  ComboboxItem,
-  ComboboxGroup,
-  ComboboxLabel,
-  ComboboxCollection,
-  ComboboxEmpty,
-  ComboboxSeparator,
-  ComboboxChips,
-  ComboboxChip,
-  ComboboxChipsInput,
-  ComboboxTrigger,
-  ComboboxValue,
-  useComboboxAnchor,
+function getOptionValue(option: ComboboxOption) {
+  return typeof option === "string" ? option : option.value
 }
+
+function getOptionLabel(option: ComboboxOption) {
+  return typeof option === "string" ? option : option.label
+}
+
+function Combobox<
+  Option extends ComboboxOption,
+  Multiple extends boolean | undefined = false,
+>({
+  items,
+  id,
+  placeholder,
+  emptyText = "No results found.",
+  showTrigger = true,
+  showClear = false,
+  className,
+  "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
+  ...props
+}: ComboboxProps<Option, Multiple>) {
+  const anchor = React.useRef<HTMLDivElement | null>(null)
+  const inputProps = {
+    id,
+    "aria-label": ariaLabel,
+    "aria-invalid": ariaInvalid,
+  }
+
+  function renderOption(option: Option) {
+    return (
+      <ComboboxItem
+        key={getOptionValue(option)}
+        value={option}
+        disabled={typeof option === "object" && option.disabled}
+      >
+        {getOptionLabel(option)}
+      </ComboboxItem>
+    )
+  }
+
+  return (
+    <ComboboxPrimitive.Root<Option, Multiple>
+      items={items as Option[]}
+      isItemEqualToValue={(a, b) => getOptionValue(a) === getOptionValue(b)}
+      {...props}
+    >
+      {props.multiple ? (
+        <ComboboxChips ref={anchor} className={className}>
+          <ComboboxPrimitive.Value>
+            {(selected: Option[]) => (
+              <>
+                {selected.map((option) => (
+                  <ComboboxChip
+                    key={getOptionValue(option)}
+                    aria-label={getOptionLabel(option)}
+                  >
+                    {getOptionLabel(option)}
+                  </ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  {...inputProps}
+                  placeholder={selected.length ? "" : placeholder}
+                />
+              </>
+            )}
+          </ComboboxPrimitive.Value>
+        </ComboboxChips>
+      ) : (
+        <ComboboxPrimitive.Input
+          {...inputProps}
+          placeholder={placeholder}
+          render={
+            <InputGroup
+              className={cn("w-auto", className)}
+              end={
+                <>
+                  {showTrigger && (
+                    <ComboboxPrimitive.Trigger
+                      data-slot="combobox-trigger"
+                      aria-label="Show options"
+                      className="shadow-none group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent [&_svg]:text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          icon={ArrowDown01Icon}
+                        />
+                      }
+                    />
+                  )}
+                  {showClear && (
+                    <ComboboxPrimitive.Clear
+                      data-slot="combobox-clear"
+                      aria-label="Clear"
+                      className="shadow-none [&_svg:not([class*='size-'])]:size-4"
+                      render={
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          icon={Cancel01Icon}
+                        />
+                      }
+                    />
+                  )}
+                </>
+              }
+            />
+          }
+        />
+      )}
+      <ComboboxContent anchor={props.multiple ? anchor : undefined}>
+        <ComboboxEmpty>{emptyText}</ComboboxEmpty>
+        <ComboboxList>
+          {(item: Option | ComboboxOptionGroup<Option>, index: number) =>
+            typeof item === "object" && "items" in item ? (
+              <ComboboxGroup key={item.label} items={item.items}>
+                {index > 0 && <ComboboxSeparator />}
+                <ComboboxLabel>{item.label}</ComboboxLabel>
+                <ComboboxPrimitive.Collection>
+                  {renderOption}
+                </ComboboxPrimitive.Collection>
+              </ComboboxGroup>
+            ) : (
+              renderOption(item)
+            )
+          }
+        </ComboboxList>
+      </ComboboxContent>
+    </ComboboxPrimitive.Root>
+  )
+}
+
+export { Combobox }

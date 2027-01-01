@@ -1,19 +1,8 @@
 import * as React from "react"
+import Link from "next/link"
 import { cn } from "cn"
-import { Slot } from "radix-ui"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon, MoreHorizontalCircle01Icon } from "@hugeicons/core-free-icons"
-
-function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
-  return (
-    <nav
-      aria-label="breadcrumb"
-      data-slot="breadcrumb"
-      className={cn(className)}
-      {...props}
-    />
-  )
-}
 
 function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
   return (
@@ -33,24 +22,6 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<"li">) {
     <li
       data-slot="breadcrumb-item"
       className={cn("inline-flex items-center gap-1.5", className)}
-      {...props}
-    />
-  )
-}
-
-function BreadcrumbLink({
-  asChild,
-  className,
-  ...props
-}: React.ComponentProps<"a"> & {
-  asChild?: boolean
-}) {
-  const Comp = asChild ? Slot.Root : "a"
-
-  return (
-    <Comp
-      data-slot="breadcrumb-link"
-      className={cn("transition-colors hover:text-foreground", className)}
       {...props}
     />
   )
@@ -110,12 +81,44 @@ function BreadcrumbEllipsis({
   )
 }
 
-export {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-  BreadcrumbEllipsis,
+type BreadcrumbEntry =
+  | { label: React.ReactNode; href?: string; ellipsis?: never }
+  | { ellipsis: true }
+
+type BreadcrumbProps = Omit<React.ComponentProps<"nav">, "children"> & {
+  /** In order, from the root. The last one is the current page. */
+  items: BreadcrumbEntry[]
 }
+
+function Breadcrumb({ items, ...props }: BreadcrumbProps) {
+  return (
+    <nav aria-label="breadcrumb" data-slot="breadcrumb" {...props}>
+      <BreadcrumbList>
+        {items.map((item, index) => (
+          <React.Fragment key={index}>
+            {index > 0 && <BreadcrumbSeparator />}
+            <BreadcrumbItem>
+              {item.ellipsis ? (
+                <BreadcrumbEllipsis />
+              ) : index === items.length - 1 ? (
+                <BreadcrumbPage>{item.label}</BreadcrumbPage>
+              ) : item.href ? (
+                <Link
+                  href={item.href}
+                  data-slot="breadcrumb-link"
+                  className="transition-colors hover:text-foreground"
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                item.label
+              )}
+            </BreadcrumbItem>
+          </React.Fragment>
+        ))}
+      </BreadcrumbList>
+    </nav>
+  )
+}
+
+export { Breadcrumb }

@@ -1,27 +1,7 @@
-"use client"
-
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Tabs as TabsPrimitive } from "radix-ui"
-
-function Tabs({
-  className,
-  orientation = "horizontal",
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
-  return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-2 data-horizontal:flex-col",
-        className
-      )}
-      {...props}
-    />
-  )
-}
 
 const tabsListVariants = cva(
   "group/tabs-list inline-flex w-fit items-center justify-center rounded-4xl p-[3px] text-muted-foreground group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col group-data-vertical/tabs:rounded-2xl data-[variant=line]:rounded-none",
@@ -86,4 +66,51 @@ function TabsContent({
   )
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }
+type TabsEntry = {
+  value: string
+  label: React.ReactNode
+  content: React.ReactNode
+  disabled?: boolean
+}
+
+type TabsProps = Omit<
+  React.ComponentProps<typeof TabsPrimitive.Root>,
+  "children" | "asChild"
+> &
+  VariantProps<typeof tabsListVariants> & { items: TabsEntry[] }
+
+function Tabs({
+  items,
+  variant,
+  className,
+  orientation = "horizontal",
+  ...props
+}: TabsProps) {
+  return (
+    <TabsPrimitive.Root
+      data-slot="tabs"
+      data-orientation={orientation}
+      orientation={orientation}
+      className={cn(
+        "group/tabs flex gap-2 data-horizontal:flex-col",
+        className
+      )}
+      {...props}
+    >
+      <TabsList variant={variant}>
+        {items.map(({ value, label, disabled }) => (
+          <TabsTrigger key={value} value={value} disabled={disabled}>
+            {label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      {items.map(({ value, content }) => (
+        <TabsContent key={value} value={value}>
+          {content}
+        </TabsContent>
+      ))}
+    </TabsPrimitive.Root>
+  )
+}
+
+export { Tabs }

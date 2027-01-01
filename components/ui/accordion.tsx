@@ -1,26 +1,8 @@
-"use client"
-
 import * as React from "react"
 import { cn } from "cn"
 import { Accordion as AccordionPrimitive } from "radix-ui"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons"
-
-function Accordion({
-  className,
-  ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Root>) {
-  return (
-    <AccordionPrimitive.Root
-      data-slot="accordion"
-      className={cn(
-        "flex w-full flex-col overflow-hidden rounded-2xl border",
-        className
-      )}
-      {...props}
-    />
-  )
-}
 
 function AccordionItem({
   className,
@@ -81,4 +63,37 @@ function AccordionContent({
   )
 }
 
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }
+type AccordionEntry = {
+  value: string
+  title: React.ReactNode
+  content: React.ReactNode
+  disabled?: boolean
+}
+
+// Radix's props are a union (single or multiple), so Omit would flatten them.
+type AccordionProps = React.ComponentProps<typeof AccordionPrimitive.Root> & {
+  items: AccordionEntry[]
+  children?: never
+}
+
+function Accordion({ items, className, ...props }: AccordionProps) {
+  return (
+    <AccordionPrimitive.Root
+      data-slot="accordion"
+      className={cn(
+        "flex w-full flex-col overflow-hidden rounded-2xl border",
+        className
+      )}
+      {...props}
+    >
+      {items.map(({ value, title, content, disabled }) => (
+        <AccordionItem key={value} value={value} disabled={disabled}>
+          <AccordionTrigger>{title}</AccordionTrigger>
+          <AccordionContent>{content}</AccordionContent>
+        </AccordionItem>
+      ))}
+    </AccordionPrimitive.Root>
+  )
+}
+
+export { Accordion }
