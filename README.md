@@ -54,12 +54,13 @@ export function Example() {
 
 Available components: Accordion, Alert, Breadcrumb, Button, Card, Chart, Checkbox, CodeBlock, Combobox, Dialog, Input, InputGroup, InputOTP, Label, ScrollArea, Select, Separator, Table, Tabs, Textarea, Toggle, Tooltip.
 
-See [`app/demo/demos.tsx`](app/demo/demos.tsx) for a working example of each.
+See the [component reference](docs/components.md) for the props and behavior of each, and [`app/demo/demos.tsx`](app/demo/demos.tsx) for working examples.
 
 ### Adding a component
 
 1. Create it in `components/ui`. If you generate it with `npx shadcn add`, convert it to the single-export, props-only form above.
 2. Add a demo to `app/demo/demos.tsx` and list it in `app/demo/page.tsx`.
+3. Document its props in `docs/components.md`.
 
 ### Theming
 
@@ -77,6 +78,7 @@ app/             Pages, layout and global styles
   playground/    Chat interface
 components/      Site header, footer and theme provider
   ui/            Design system components
+docs/            Component reference
 evals/           Evaluation questions
 hooks/, lib/     Code highlighting and shared utilities
 ```
