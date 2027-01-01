@@ -1,0 +1,26 @@
+import * as demos from "./demos";
+
+export const sections = [
+  { id: "accordion", title: "Accordion", Demo: demos.AccordionDemo },
+  { id: "alert", title: "Alert", Demo: demos.AlertDemo },
+  { id: "breadcrumb", title: "Breadcrumb", Demo: demos.BreadcrumbDemo },
+  { id: "button", title: "Button", Demo: demos.ButtonDemo },
+  { id: "card", title: "Card", Demo: demos.CardDemo },
+  { id: "chart", title: "Chart", Demo: demos.ChartDemo },
+  { id: "checkbox", title: "Checkbox", Demo: demos.CheckboxDemo },
+  { id: "code-block", title: "Code Block", Demo: demos.CodeBlockDemo },
+  { id: "combobox", title: "Combobox", Demo: demos.ComboboxDemo },
+  { id: "dialog", title: "Dialog", Demo: demos.DialogDemo },
+  { id: "input", title: "Input", Demo: demos.InputDemo },
+  { id: "input-group", title: "Input Group", Demo: demos.InputGroupDemo },
+  { id: "input-otp", title: "Input OTP", Demo: demos.InputOTPDemo },
+  { id: "label", title: "Label", Demo: demos.LabelDemo },
+  { id: "scroll-area", title: "Scroll Area", Demo: demos.ScrollAreaDemo },
+  { id: "select", title: "Select", Demo: demos.SelectDemo },
+  { id: "separator", title: "Separator", Demo: demos.SeparatorDemo },
+  { id: "table", title: "Table", Demo: demos.TableDemo },
+  { id: "tabs", title: "Tabs", Demo: demos.TabsDemo },
+  { id: "textarea", title: "Textarea", Demo: demos.TextareaDemo },
+  { id: "toggle", title: "Toggle", Demo: demos.ToggleDemo },
+  { id: "tooltip", title: "Tooltip", Demo: demos.TooltipDemo },
+];
