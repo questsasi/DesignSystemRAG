@@ -6,15 +6,23 @@ import { Checkbox as CheckboxPrimitive } from "radix-ui"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Tick02Icon } from "@hugeicons/core-free-icons"
 
-function Checkbox({
-  className,
-  ...props
-}: Omit<
+import { Label } from "@/components/ui/label"
+
+type CheckboxProps = Omit<
   React.ComponentProps<typeof CheckboxPrimitive.Root>,
   "children" | "asChild"
->) {
-  return (
+> & {
+  /** Leave out for a checkbox on its own, and set aria-label instead. */
+  label?: React.ReactNode
+}
+
+function Checkbox({ id, label, className, ...props }: CheckboxProps) {
+  const generatedId = React.useId()
+  const checkboxId = id ?? generatedId
+
+  const checkbox = (
     <CheckboxPrimitive.Root
+      id={checkboxId}
       data-slot="checkbox"
       className={cn(
         "peer relative flex size-4 shrink-0 items-center justify-center rounded-[6px] border border-input transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary",
@@ -29,6 +37,17 @@ function Checkbox({
         <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
+  )
+
+  if (!label) {
+    return checkbox
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      {checkbox}
+      <Label htmlFor={checkboxId} text={label} />
+    </div>
   )
 }
 

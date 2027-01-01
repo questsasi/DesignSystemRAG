@@ -176,22 +176,10 @@ export function ChartDemo() {
 export function CheckboxDemo() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Checkbox id="checkbox-updates" defaultChecked />
-        <Label htmlFor="checkbox-updates" text="Email me product updates" />
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox id="checkbox-terms" />
-        <Label htmlFor="checkbox-terms" text="Accept terms and conditions" />
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox id="checkbox-invalid" aria-invalid />
-        <Label htmlFor="checkbox-invalid" text="Invalid" />
-      </div>
-      <div className="flex items-center gap-2">
-        <Checkbox id="checkbox-disabled" disabled />
-        <Label htmlFor="checkbox-disabled" text="Disabled" />
-      </div>
+      <Checkbox defaultChecked label="Email me product updates" />
+      <Checkbox label="Accept terms and conditions" />
+      <Checkbox aria-invalid label="Invalid" />
+      <Checkbox disabled label="Disabled" />
     </div>
   );
 }
